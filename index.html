@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e3482c">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi plan">
@@ -759,5 +760,6 @@ document.addEventListener('touchstart',e=>{if(!V()||$('#ov').classList.contains(
 document.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Date.now()-t0<600&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){const b=document.querySelector(dx<0?'[data-a=next]':'[data-a=prev]');if(b)b.click()}},{passive:true});
 document.addEventListener('keydown',e=>{if(!V()||$('#ov').classList.contains('on')||e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const b=document.querySelector(e.key==='ArrowRight'?'[data-a=next]':'[data-a=prev]');if(b){e.preventDefault();b.click()}}else if(e.key==='t'||e.key==='h'){const b=document.querySelector('[data-a=today]');if(b)b.click()}})})();
 </script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
