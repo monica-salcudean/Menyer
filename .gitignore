@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local backups and exports
+*.bak
+menyer-backup-*.json
+
+# Secrets (never commit)
+.env
+.env.*
+
+# Dependencies, if a build step is added later
+node_modules/
