@@ -235,7 +235,7 @@ const offI=(id,n)=>!!(S.rm&&S.rm[id]&&S.rm[id].includes(n));
 const CATS=['Carnes y pescados','Verduras','Frutas','Lácteos y huevos','Panadería','Despensa','Otros'];
 let S={targets:{kcal:2341,p:113,c:297,f:78},plan:{},cesta:[],checked:{},snack2:true,strict:true,rm:{},pmax:1.1,freezer:[],nev:null,pantry:{},shake:{kcal:85,p:20,c:1,f:0},shakes:{},shakeAll:false,extras:{},cestaX:{},weights:{},shopFrom:'',shopDays:7};
 let L={recipes:[],foods:{}};
-let cur=today(), db=null, uid=null, online=false;
+let cur=today();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function today(){const d=new Date();return key(d)}
@@ -301,17 +301,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 /* ---------- storage ---------- */
 const LS='mi-plan-comidas-v1';
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){Object.assign(S,j.S||{});Object.assign(L,j.L||{})}}catch(e){}
-let dS=false,dL=false,busy=false,tm;
-function save(which){if(which!=='S')MC=null;FC={};if(which!=='L')dS=true;if(which!=='S')dL=true;prune();try{localStorage.setItem(LS,JSON.stringify({S,L}))}catch(e){}clearTimeout(tm);tm=setTimeout(flush,700)}
+function save(which){if(which!=='S')MC=null;FC={};prune();try{localStorage.setItem(LS,JSON.stringify({S,L}))}catch(e){}}
 function prune(){const o=addDays(today(),-400);for(const m of [S.plan,S.extras||{},S.shakes])for(const k in m)if(k<o)delete m[k]}
-async function flush(){if(!online||busy)return;busy=true;try{if(dS){dS=false;await db.doc('data/users/'+uid+'/state').set(JSON.parse(JSON.stringify(S)))}if(dL){dL=false;await db.doc('data/users/'+uid+'/library').set(JSON.parse(JSON.stringify(L)))}setStatus('Guardado en tu cuenta')}catch(e){setStatus(e&&e.code==='quota_exceeded'?'Sin espacio en tu cuenta: guardado solo en este navegador':'Guardado solo en este navegador')}busy=false;if(dS||dL)flush()}
 function setStatus(t){$('#status').textContent=t}
-(async()=>{setStatus('Guardado en este navegador');if(!window.claude||!claude.use)return;const timer=setTimeout(()=>setStatus('Sin conexión con tu cuenta: guardado en este navegador'),10000);
-try{db=await claude.use('db');const u=await claude.use('user');uid=u?await u.id():null;if(!db||!uid){clearTimeout(timer);return}
-const [a,b]=await Promise.all([db.doc('data/users/'+uid+'/state').get(),db.doc('data/users/'+uid+'/library').get()]);clearTimeout(timer);online=true;
-if(a.exists)Object.assign(S,JSON.parse(JSON.stringify(a.data())));else dS=true;
-if(b.exists)Object.assign(L,JSON.parse(JSON.stringify(b.data())));else dL=true;
-setStatus('Guardado en tu cuenta');MC=null;FC={};migrate();render();if(dS||dL)flush()}catch(e){clearTimeout(timer);setStatus('Guardado solo en este navegador')}})();
+setStatus('Guardado en este navegador');
 /* ---------- autofill ---------- */
 function autofill(k){const T=S.targets,sl=slots(k),pools={};for(const s of sl)pools[s.t]=recipes().filter(r=>fits(r,s.t));
 const recent=new Set();for(let i=1;i<=3;i++){for(const x of Object.values(S.plan[addDays(k,-i)]||{}))if(x)recent.add(x.r)}
